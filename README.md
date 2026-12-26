@@ -8,7 +8,7 @@ With Python 3 installed, run `python3 -m http.server 8000`, then visit http://lo
 
 ## How to use
 
-Replace the example data with your own. Enter household kWh for each usage period and, for each car, the kWh drawn from the grid per day and its usual charging window. Add each provider's daily standing charge in pence and unit rate periods in pence per kWh. Each tariff must cover the entire day exactly once; a period may cross midnight, and matching start and end times mean the full day. Usage is assumed to be evenly distributed within each usage or charging period. Multiple usage periods are additive.
+Replace the example data with your own. Enter annual household kWh excluding car charging, then allocate that usage across daily periods using percentages that add up to 100%. For each car, enter the kWh drawn from the grid per day and its usual charging window. Add each provider's daily standing charge in pence and unit rate periods in pence per kWh. Each tariff must cover the entire day exactly once; a period may cross midnight, and matching start and end times mean the full day. Usage is assumed to be evenly distributed within each usage or charging period. Multiple usage periods are additive.
 
 The estimate repeats that same day 365 times and includes the standing charge. It does not account for seasonal variation, day-of-week pricing, discounts, export payments, or other fees. Use rates including VAT if you want VAT included in the estimate. Entries are stored in the browser's local storage and are not shared across browsers or devices.
 

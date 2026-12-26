@@ -62,6 +62,7 @@ h1 span { color: #377c72; }
 .section-heading h3 { font-size: 17px; margin: 0 0 4px; }
 .section-tag { color: #66877f; background: #f0f7f3; font-size: 9px; letter-spacing: .09em; font-weight: 800; border-radius: 5px; padding: 7px 9px; white-space: nowrap; }
 .helper { color: #5b736f; font-size: 12px; line-height: 1.5; margin: 20px 0 12px; }
+.house-annual { max-width: 220px; }
 .rows { display: grid; gap: 10px; }
 .input-row { display: grid; gap: 12px; align-items: end; }
 .usage-row { grid-template-columns: repeat(3, minmax(0, 1fr)) 34px; max-width: 700px; }

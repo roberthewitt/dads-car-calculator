@@ -1,8 +1,9 @@
-import { calculate } from './calculator.js';
+import { calculate, migrateHousehold } from './calculator.js';
 
 const storageKey = 'current-energy-comparison-v1';
 const example = {
-  house: [{ start: '00:00', end: '07:00', kwh: '2' }, { start: '07:00', end: '00:00', kwh: '10' }],
+  houseAnnualKwh: '4380',
+  house: [{ start: '00:00', end: '07:00', share: '25' }, { start: '07:00', end: '00:00', share: '75' }],
   cars: [{ name: 'Electric car', start: '00:00', end: '05:00', kwh: '8' }],
   tariffs: [
     { name: 'Provider A', standing: '50', periods: [{ start: '00:00', end: '07:00', rate: '9' }, { start: '07:00', end: '00:00', rate: '28' }] },
@@ -17,7 +18,7 @@ try {
   if (saved) {
     const parsed = JSON.parse(saved);
     if (Array.isArray(parsed.house) && Array.isArray(parsed.cars) && Array.isArray(parsed.tariffs) &&
-      parsed.tariffs.length === 2 && parsed.tariffs.every(t => typeof t.name === 'string' && Array.isArray(t.periods))) state = parsed;
+      parsed.tariffs.length === 2 && parsed.tariffs.every(t => typeof t.name === 'string' && Array.isArray(t.periods))) state = migrateHousehold(parsed);
   }
 } catch {
   storageAvailable = false;
@@ -31,7 +32,8 @@ const timeFields = (path, item) => `${field('From', `${path}.start`, item.start,
 const numberField = (label, path, value) => field(label, path, value, 'number', 'min="0" step="any" inputmode="decimal" required');
 
 function renderForms() {
-  $('#house-periods').innerHTML = state.house.map((item, i) => `<div class="input-row usage-row">${timeFields(`house.${i}`, item)}${numberField('kWh / day', `house.${i}.kwh`, item.kwh)}${remove('house', i, `Remove household period ${i + 1}`)}</div>`).join('');
+  $('#house-annual').innerHTML = numberField('Household usage · kWh / year', 'houseAnnualKwh', state.houseAnnualKwh);
+  $('#house-periods').innerHTML = state.house.map((item, i) => `<div class="input-row usage-row">${timeFields(`house.${i}`, item)}${numberField('Share of usage · %', `house.${i}.share`, item.share)}${remove('house', i, `Remove household period ${i + 1}`)}</div>`).join('');
   $('#cars').innerHTML = state.cars.length ? state.cars.map((item, i) => `<div class="input-row car-row">${field('Car name', `cars.${i}.name`, item.name, 'text', 'maxlength="50"')}${timeFields(`cars.${i}`, item)}${numberField('kWh / day', `cars.${i}.kwh`, item.kwh)}${remove('car', i, `Remove car ${i + 1}`)}</div>`).join('') : '<p class="empty">No cars added. Add one if you charge an electric car at home.</p>';
   $('#tariffs').innerHTML = state.tariffs.map((tariff, t) => `<div class="tariff">
     <div class="tariff-head"><span class="tariff-letter">${t === 0 ? 'A' : 'B'}</span>${field('Provider name', `tariffs.${t}.name`, tariff.name, 'text', 'maxlength="50"')}${numberField('Standing charge · p/day', `tariffs.${t}.standing`, tariff.standing)}</div>
@@ -79,7 +81,7 @@ document.addEventListener('click', event => {
   if (button.id === 'reset') {
     if (!confirm('Replace your current entries with the example data?')) return;
     state = copy(example);
-  } else if (button.id === 'add-house') state.house.push({ start: '00:00', end: '00:00', kwh: '0' });
+  } else if (button.id === 'add-house') state.house.push({ start: '00:00', end: '00:00', share: '0' });
   else if (button.id === 'add-car') state.cars.push({ name: `Car ${state.cars.length + 1}`, start: '00:00', end: '05:00', kwh: '0' });
   else if (action === 'house') state.house.splice(Number(index), 1);
   else if (action === 'car') state.cars.splice(Number(index), 1);

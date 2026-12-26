@@ -50,10 +50,12 @@
 
       <section class="section-block" aria-labelledby="usage-heading">
         <div class="section-heading">
-          <div class="section-title"><span class="section-icon" aria-hidden="true">⌂</span><div><h3 id="usage-heading">Your household</h3><p>How much electricity do you use throughout the day?</p></div></div>
-          <span class="section-tag">DAILY USAGE</span>
+          <div class="section-title"><span class="section-icon" aria-hidden="true">⌂</span><div><h3 id="usage-heading">Your household</h3><p>How much electricity does your home use in a year?</p></div></div>
+          <span class="section-tag">ANNUAL USAGE</span>
         </div>
-        <p class="helper">Enter kWh used in each period. Usage is spread evenly within each period; periods may cross midnight.</p>
+        <p class="helper">Enter your annual household usage, excluding car charging.</p>
+        <div id="house-annual" class="house-annual"></div>
+        <p class="helper">Divide that usage between your usual daily periods. Percentages must add up to 100%. Usage is spread evenly within each period; periods may cross midnight.</p>
         <div id="house-periods" class="rows"></div>
         <button id="add-house" class="add-button" type="button">+ Add usage period</button>
       </section>

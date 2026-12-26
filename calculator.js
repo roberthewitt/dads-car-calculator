@@ -16,15 +16,42 @@ function nonNegative(value) {
   return value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0;
 }
 
+export function migrateHousehold(state) {
+  if ('houseAnnualKwh' in state) return state;
+  const valid = state.house.every(item => nonNegative(item.kwh));
+  const total = valid ? state.house.reduce((sum, item) => sum + Number(item.kwh), 0) : 0;
+  let assigned = 0;
+  const house = state.house.map((item, index) => {
+    let share = '';
+    if (valid) {
+      share = total === 0 ? (index === 0 ? 100 : 0) :
+        (index === state.house.length - 1 ? 100 - assigned : Math.round(Number(item.kwh) / total * 1000000) / 10000);
+      assigned += share;
+    }
+    return { start: item.start, end: item.end, share: String(share) };
+  });
+  if (!house.length) house.push({ start: '00:00', end: '00:00', share: '100' });
+  return { ...state, houseAnnualKwh: valid ? String(total * 365) : '', house };
+}
+
 export function validate(state) {
   const errors = [];
-  for (const [label, items] of [['Household', state.house], ['Car', state.cars]]) {
-    items.forEach((item, index) => {
-      if (!segments(item.start, item.end) || !nonNegative(item.kwh)) {
-        errors.push(`${label} ${index + 1} needs valid times and a non-negative kWh value.`);
-      }
-    });
+  if (!nonNegative(state.houseAnnualKwh)) errors.push('Enter a non-negative annual household kWh value.');
+  let validShares = true;
+  for (const [index, item] of state.house.entries()) {
+    if (!segments(item.start, item.end) || !nonNegative(item.share) || Number(item.share) > 100) {
+      errors.push(`Household period ${index + 1} needs valid times and a percentage from 0 to 100.`);
+      validShares = false;
+    }
   }
+  if (validShares && Math.abs(state.house.reduce((sum, item) => sum + Number(item.share), 0) - 100) > 0.000001) {
+    errors.push('Household usage percentages must add up to 100%.');
+  }
+  state.cars.forEach((item, index) => {
+    if (!segments(item.start, item.end) || !nonNegative(item.kwh)) {
+      errors.push(`Car ${index + 1} needs valid times and a non-negative kWh value.`);
+    }
+  });
   state.tariffs.forEach((tariff, index) => {
     const name = tariff.name.trim() || `Tariff ${index + 1}`;
     if (!nonNegative(tariff.standing)) errors.push(`${name} needs a non-negative standing charge.`);
@@ -46,7 +73,10 @@ export function validate(state) {
 export function calculate(state) {
   const errors = validate(state);
   if (errors.length) return { errors };
-  const usage = [...state.house, ...state.cars];
+  const usage = [
+    ...state.house.map(item => ({ ...item, kwh: Number(state.houseAnnualKwh) / 365 * Number(item.share) / 100 })),
+    ...state.cars
+  ];
   const dailyKwh = usage.reduce((sum, item) => sum + Number(item.kwh), 0);
   const tariffs = state.tariffs.map(tariff => {
     let energyPence = 0;
