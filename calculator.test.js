@@ -60,6 +60,7 @@ test('migrates saved daily household usage without losing other inputs', () => {
   };
   const migrated = migrateHousehold(previous);
   assert.equal(Number(migrated.houseAnnualKwh), 4380);
+  assert.deepEqual(migrated.house.map(item => item.share), ['16.6667', '83.3333']);
   assert.equal(migrated.house.reduce((sum, item) => sum + Number(item.share), 0), 100);
   assert.deepEqual(migrated.cars, previous.cars);
   assert.equal(calculate(migrated).dailyKwh, 20);

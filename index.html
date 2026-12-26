@@ -26,7 +26,11 @@
       <div>
         <p class="intro-label">YOUR ENERGY, COMPARED</p>
         <h1>Make every<br><span>kilowatt-hour count.</span></h1>
-        <p>Compare two electricity tariffs around the way your home and electric cars actually use energy.</p>
+        <p class="intro-copy">Compare two electricity tariffs around the way your home and electric cars actually use energy.</p>
+        <nav class="usage-links" aria-label="Edit your usage">
+          <a href="#household-usage">Edit household usage <span aria-hidden="true">↓</span></a>
+          <a href="#car-usage">Edit car usage <span aria-hidden="true">↓</span></a>
+        </nav>
       </div>
       <div class="intro-aside" aria-hidden="true">
         <span>HOME</span><span class="intro-line"></span><span>CAR</span><span class="intro-line"></span><span>YOUR TARIFF</span>
@@ -48,24 +52,24 @@
         <button id="reset" class="text-button" type="button">Reset example data <span aria-hidden="true">↻</span></button>
       </div>
 
-      <section class="section-block" aria-labelledby="usage-heading">
+      <section id="household-usage" class="section-block" aria-labelledby="usage-heading">
         <div class="section-heading">
-          <div class="section-title"><span class="section-icon" aria-hidden="true">⌂</span><div><h3 id="usage-heading">Your household</h3><p>How much electricity does your home use in a year?</p></div></div>
+          <div class="section-title"><span class="section-icon" aria-hidden="true">⌂</span><div><h3 id="usage-heading">Household electricity usage</h3><p>Set how much electricity your home uses each year.</p></div></div>
           <span class="section-tag">ANNUAL USAGE</span>
         </div>
-        <p class="helper">Enter your annual household usage, excluding car charging.</p>
+        <p class="helper">Enter your household electricity in kWh per year, excluding electricity used to charge your cars.</p>
         <div id="house-annual" class="house-annual"></div>
         <p class="helper">Divide that usage between your usual daily periods. Percentages must add up to 100%. Usage is spread evenly within each period; periods may cross midnight.</p>
         <div id="house-periods" class="rows"></div>
         <button id="add-house" class="add-button" type="button">+ Add usage period</button>
       </section>
 
-      <section class="section-block" aria-labelledby="cars-heading">
+      <section id="car-usage" class="section-block" aria-labelledby="cars-heading">
         <div class="section-heading">
-          <div class="section-title"><span class="section-icon" aria-hidden="true">↯</span><div><h3 id="cars-heading">Your electric cars</h3><p>Include your usual charging schedule for each car.</p></div></div>
+          <div class="section-title"><span class="section-icon" aria-hidden="true">↯</span><div><h3 id="cars-heading">Electric car charging usage</h3><p>Set the electricity used to charge each car at home.</p></div></div>
           <span class="section-tag">DAILY CHARGING</span>
         </div>
-        <p class="helper">Enter energy drawn from the grid per day. Charging is spread evenly between the start and end times.</p>
+        <p class="helper">For each car, enter the average kWh drawn from the grid per day and the usual charging times. Charging is spread evenly between those times.</p>
         <div id="cars" class="rows"></div>
         <button id="add-car" class="add-button" type="button">+ Add another car</button>
       </section>

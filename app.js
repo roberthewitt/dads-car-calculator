@@ -28,13 +28,15 @@ const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const field = (label, path, value, type, extra = '') => `<label><span>${label}</span><input type="${type}" data-path="${path}" value="${escape(value)}" ${extra}></label>`;
 const remove = (action, index, label, tariff = '') => `<button type="button" class="remove-button" data-action="${action}" data-index="${index}" ${tariff === '' ? '' : `data-tariff="${tariff}"`} aria-label="${label}">×</button>`;
-const timeFields = (path, item) => `${field('From', `${path}.start`, item.start, 'time', 'required')}${field('To', `${path}.end`, item.end, 'time', 'required')}`;
+const timeFields = (path, item, startLabel = 'From', endLabel = 'To') => `${field(startLabel, `${path}.start`, item.start, 'time', 'required')}${field(endLabel, `${path}.end`, item.end, 'time', 'required')}`;
 const numberField = (label, path, value) => field(label, path, value, 'number', 'min="0" step="any" inputmode="decimal" required');
+const displayShare = value => /\.\d*(?:0{8,}|9{8,})\d{0,3}$/.test(value) ? String(Number(Number(value).toPrecision(14))) : value;
 
 function renderForms() {
-  $('#house-annual').innerHTML = numberField('Household usage · kWh / year', 'houseAnnualKwh', state.houseAnnualKwh);
-  $('#house-periods').innerHTML = state.house.map((item, i) => `<div class="input-row usage-row">${timeFields(`house.${i}`, item)}${numberField('Share of usage · %', `house.${i}.share`, item.share)}${remove('house', i, `Remove household period ${i + 1}`)}</div>`).join('');
-  $('#cars').innerHTML = state.cars.length ? state.cars.map((item, i) => `<div class="input-row car-row">${field('Car name', `cars.${i}.name`, item.name, 'text', 'maxlength="50"')}${timeFields(`cars.${i}`, item)}${numberField('kWh / day', `cars.${i}.kwh`, item.kwh)}${remove('car', i, `Remove car ${i + 1}`)}</div>`).join('') : '<p class="empty">No cars added. Add one if you charge an electric car at home.</p>';
+  $('#house-annual').innerHTML = numberField('Household usage (kWh per year)', 'houseAnnualKwh', state.houseAnnualKwh);
+  $('#house-periods').innerHTML = state.house.map((item, i) => `<div class="input-row usage-row">${timeFields(`house.${i}`, item)}${numberField('Share of usage · %', `house.${i}.share`, displayShare(item.share))}${remove('house', i, `Remove household period ${i + 1}`)}</div>`).join('');
+  $('#cars').innerHTML = state.cars.length ? state.cars.map((item, i) => `<div class="input-row car-row">${field('Car name', `cars.${i}.name`, item.name, 'text', 'maxlength="50"')}${numberField('Car usage (kWh per day)', `cars.${i}.kwh`, item.kwh)}${timeFields(`cars.${i}`, item, 'Charging starts', 'Charging ends')}${remove('car', i, `Remove car ${i + 1}`)}</div>`).join('') : '<p class="empty">No cars added. Add one if you charge an electric car at home.</p>';
+  $('#add-car').textContent = state.cars.length ? '+ Add another car' : '+ Add a car';
   $('#tariffs').innerHTML = state.tariffs.map((tariff, t) => `<div class="tariff">
     <div class="tariff-head"><span class="tariff-letter">${t === 0 ? 'A' : 'B'}</span>${field('Provider name', `tariffs.${t}.name`, tariff.name, 'text', 'maxlength="50"')}${numberField('Standing charge · p/day', `tariffs.${t}.standing`, tariff.standing)}</div>
     <div class="rate-heading"><strong>Unit rates</strong><span>p / kWh</span></div>

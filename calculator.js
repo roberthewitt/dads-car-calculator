@@ -25,7 +25,7 @@ export function migrateHousehold(state) {
     let share = '';
     if (valid) {
       share = total === 0 ? (index === 0 ? 100 : 0) :
-        (index === state.house.length - 1 ? 100 - assigned : Math.round(Number(item.kwh) / total * 1000000) / 10000);
+        (index === state.house.length - 1 ? Math.round((100 - assigned) * 10000) / 10000 : Math.round(Number(item.kwh) / total * 1000000) / 10000);
       assigned += share;
     }
     return { start: item.start, end: item.end, share: String(share) };

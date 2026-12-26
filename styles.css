@@ -22,7 +22,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 h1, h2, h3, p { margin-top: 0; }
 h1 { margin-bottom: 14px; font-size: 43px; line-height: 1.12; letter-spacing: -.04em; font-weight: 750; }
 h1 span { color: #377c72; }
-.intro p:last-child { color: #5b736f; max-width: 520px; line-height: 1.55; margin-bottom: 0; }
+.intro-copy { color: #5b736f; max-width: 520px; line-height: 1.55; margin-bottom: 0; }
+.usage-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+.usage-links a { display: inline-flex; gap: 12px; align-items: center; padding: 10px 13px; border: 1px solid #8eada3; border-radius: 6px; color: #205b52; background: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+.usage-links a:hover { background: #e6f2ec; border-color: #287c70; }
 .intro-aside { display: flex; align-items: center; gap: 8px; color: #72928c; font-size: 9px; font-weight: 800; letter-spacing: .09em; white-space: nowrap; padding-bottom: 8px; }
 .intro-line { width: 36px; border-top: 1px solid #9dbbb5; position: relative; }
 .intro-line::after { content: ''; width: 5px; height: 5px; position: absolute; right: 0; top: -3px; border-radius: 50%; background: #79a398; }
