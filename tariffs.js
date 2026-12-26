@@ -1,4 +1,4 @@
-// Dated snapshots, not a live feed. Missing quote-specific values are deliberately blank.
+// Dated snapshots, not a live feed.
 export const tariffPresets = [
   {
     id: 'octopus-go',
@@ -18,34 +18,51 @@ export const tariffPresets = [
   },
   {
     id: 'eon-next-drive-smart',
-    label: 'E.ON Next Drive Smart — quote needed',
-    source: 'https://www.eonnext.com/tariffs/next-drive/smart',
-    sourceLabel: 'E.ON Next Drive Smart',
-    detail: 'Overnight rate checked 26 December 2026. Enter your quoted daytime rate and standing charge. Compatible EV or charger, smart meter and Direct Debit required. Additional smart-charging periods and bill credits are not included.',
-    tariff: { name: 'E.ON Next Drive Smart', standing: '', periods: [{ start: '00:00', end: '06:00', rate: '6.5' }, { start: '06:00', end: '00:00', rate: '' }] }
+    label: 'E.ON Next Drive Smart — national estimate',
+    source: 'https://www.bestchargers.co.uk/ev-tariffs/',
+    sourceLabel: 'Best Chargers EV tariff comparison',
+    detail: 'Best Chargers snapshot, checked 26 December 2026. Day rate and standing charge are national Direct Debit averages, not Yorkshire quotes. Confirm all rates and VAT with E.ON. Compatible EV or charger, smart meter and Direct Debit required. Extra smart-charging periods and bill credits are not included.',
+    tariff: { name: 'E.ON Next Drive Smart', standing: '57', periods: [{ start: '00:00', end: '06:00', rate: '6.5' }, { start: '06:00', end: '00:00', rate: '35.19' }] }
   },
   {
     id: 'edf-goelectric',
-    label: 'EDF GoElectric — quote needed',
-    source: 'https://www.edfenergy.com/electric-cars/ev-tariffs/goelectric',
-    sourceLabel: 'EDF GoElectric',
-    detail: 'Overnight rate checked 26 December 2026. Enter your quoted daytime rate and standing charge. An EV charged at home and a compatible smart meter are required; exit fees may apply.',
-    tariff: { name: 'EDF GoElectric', standing: '', periods: [{ start: '23:00', end: '06:00', rate: '6.66' }, { start: '06:00', end: '23:00', rate: '' }] }
+    label: 'EDF GoElectric — national estimate',
+    source: 'https://www.bestchargers.co.uk/ev-tariffs/',
+    sourceLabel: 'Best Chargers EV tariff comparison',
+    detail: 'Best Chargers snapshot, checked 26 December 2026. Day rate and standing charge are national Direct Debit averages, not Yorkshire quotes. Confirm all rates and VAT with EDF. An EV charged at home and a compatible smart meter are required; exit fees may apply.',
+    tariff: { name: 'EDF GoElectric', standing: '60', periods: [{ start: '23:00', end: '06:00', rate: '6.66' }, { start: '06:00', end: '23:00', rate: '35.21' }] }
   },
   {
     id: 'british-gas-ev-power',
-    label: 'British Gas EV Power — quote needed',
-    source: 'https://www.britishgas.co.uk/energy/ev-tariff.html',
-    sourceLabel: 'British Gas EV Power',
-    detail: 'Overnight rate checked 26 December 2026. Enter your quoted daytime rate and standing charge. An EV charged at home, smart meter and Direct Debit are required.',
-    tariff: { name: 'British Gas EV Power', standing: '', periods: [{ start: '00:00', end: '05:00', rate: '9.5' }, { start: '05:00', end: '00:00', rate: '' }] }
+    label: 'British Gas EV Power — national estimate',
+    source: 'https://www.bestchargers.co.uk/ev-tariffs/',
+    sourceLabel: 'Best Chargers EV tariff comparison',
+    detail: 'Best Chargers snapshot, checked 26 December 2026. Day rate and standing charge are national Direct Debit averages, not Yorkshire quotes. Confirm all rates and VAT with British Gas. An EV charged at home, smart meter and Direct Debit are required. Hive discounts are not included.',
+    tariff: { name: 'British Gas EV Power', standing: '54', periods: [{ start: '00:00', end: '05:00', rate: '9.5' }, { start: '05:00', end: '00:00', rate: '36.90' }] }
   }
 ];
+
+const previousIncompletePresets = {
+  'eon-next-drive-smart': { name: 'E.ON Next Drive Smart', standing: '', periods: [{ start: '00:00', end: '06:00', rate: '6.5' }, { start: '06:00', end: '00:00', rate: '' }] },
+  'edf-goelectric': { name: 'EDF GoElectric', standing: '', periods: [{ start: '23:00', end: '06:00', rate: '6.66' }, { start: '06:00', end: '23:00', rate: '' }] },
+  'british-gas-ev-power': { name: 'British Gas EV Power', standing: '', periods: [{ start: '00:00', end: '05:00', rate: '9.5' }, { start: '05:00', end: '00:00', rate: '' }] }
+};
 
 export function initialiseTariffChoices(state) {
   if (!Array.isArray(state.tariffChoices) || state.tariffChoices.length !== state.tariffs.length) {
     state.tariffChoices = state.tariffs.map(() => ({ selected: 'custom', drafts: {} }));
   }
+  state.tariffChoices.forEach((choice, index) => {
+    for (const [id, previous] of Object.entries(previousIncompletePresets)) {
+      const preset = tariffPresets.find(item => item.id === id);
+      if (choice.selected === id && JSON.stringify(state.tariffs[index]) === JSON.stringify(previous)) {
+        state.tariffs[index] = structuredClone(preset.tariff);
+      }
+      if (choice.drafts && JSON.stringify(choice.drafts[id]) === JSON.stringify(previous)) {
+        choice.drafts[id] = structuredClone(preset.tariff);
+      }
+    }
+  });
 }
 
 export function selectTariff(state, index, id) {

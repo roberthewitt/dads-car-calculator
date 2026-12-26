@@ -1,5 +1,5 @@
 import { calculate, migrateHousehold } from './calculator.js';
-import { initialiseTariffChoices, isModifiedTariff, selectTariff, tariffPresets } from './tariffs.js';
+import { initialiseTariffChoices, isModifiedTariff, selectTariff, tariffPresets } from './tariffs.js?v=best-chargers-20261226';
 
 const storageKey = 'current-energy-comparison-v1';
 const example = {
