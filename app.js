@@ -1,4 +1,5 @@
 import { calculate, migrateHousehold } from './calculator.js';
+import { initialiseTariffChoices, isModifiedTariff, selectTariff, tariffPresets } from './tariffs.js';
 
 const storageKey = 'current-energy-comparison-v1';
 const example = {
@@ -6,9 +7,10 @@ const example = {
   house: [{ start: '00:00', end: '07:00', share: '25' }, { start: '07:00', end: '00:00', share: '75' }],
   cars: [{ name: 'Electric car', start: '00:00', end: '05:00', kwh: '8' }],
   tariffs: [
-    { name: 'Provider A', standing: '50', periods: [{ start: '00:00', end: '07:00', rate: '9' }, { start: '07:00', end: '00:00', rate: '28' }] },
-    { name: 'Provider B', standing: '48', periods: [{ start: '00:00', end: '05:00', rate: '7' }, { start: '05:00', end: '00:00', rate: '30' }] }
-  ]
+    structuredClone(tariffPresets.find(item => item.id === 'octopus-go').tariff),
+    structuredClone(tariffPresets.find(item => item.id === 'flexible-octopus').tariff)
+  ],
+  tariffChoices: [{ selected: 'octopus-go', drafts: {} }, { selected: 'flexible-octopus', drafts: {} }]
 };
 const copy = value => structuredClone(value);
 let state = copy(example);
@@ -23,6 +25,7 @@ try {
 } catch {
   storageAvailable = false;
 }
+initialiseTariffChoices(state);
 
 const $ = selector => document.querySelector(selector);
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -37,12 +40,17 @@ function renderForms() {
   $('#house-periods').innerHTML = state.house.map((item, i) => `<div class="input-row usage-row">${timeFields(`house.${i}`, item)}${numberField('Share of usage · %', `house.${i}.share`, displayShare(item.share))}${remove('house', i, `Remove household period ${i + 1}`)}</div>`).join('');
   $('#cars').innerHTML = state.cars.length ? state.cars.map((item, i) => `<div class="input-row car-row">${field('Car name', `cars.${i}.name`, item.name, 'text', 'maxlength="50"')}${numberField('Car usage (kWh per day)', `cars.${i}.kwh`, item.kwh)}${timeFields(`cars.${i}`, item, 'Charging starts', 'Charging ends')}${remove('car', i, `Remove car ${i + 1}`)}</div>`).join('') : '<p class="empty">No cars added. Add one if you charge an electric car at home.</p>';
   $('#add-car').textContent = state.cars.length ? '+ Add another car' : '+ Add a car';
-  $('#tariffs').innerHTML = state.tariffs.map((tariff, t) => `<div class="tariff">
+  $('#tariffs').innerHTML = state.tariffs.map((tariff, t) => {
+    const choice = state.tariffChoices[t];
+    const preset = tariffPresets.find(item => item.id === choice.selected);
+    return `<div class="tariff">
+    <label class="tariff-selector"><span>Choose tariff ${t === 0 ? 'A' : 'B'}</span><select data-select-tariff="${t}"><option value="custom"${choice.selected === 'custom' ? ' selected' : ''}>Custom tariff</option>${tariffPresets.map(item => `<option value="${item.id}"${choice.selected === item.id ? ' selected' : ''}>${escape(item.label)}</option>`).join('')}</select></label>
+    ${preset ? `<div class="tariff-source"><strong>${isModifiedTariff(tariff, preset) ? 'Edited copy of a published example' : 'Published example'}</strong><p>${escape(preset.detail)}</p><a href="${preset.source}" target="_blank" rel="noopener noreferrer">${escape(preset.sourceLabel)} ↗</a></div>` : '<p class="tariff-source">Enter or edit your own rates below. Your custom tariff is saved in this browser.</p>'}
     <div class="tariff-head"><span class="tariff-letter">${t === 0 ? 'A' : 'B'}</span>${field('Provider name', `tariffs.${t}.name`, tariff.name, 'text', 'maxlength="50"')}${numberField('Standing charge · p/day', `tariffs.${t}.standing`, tariff.standing)}</div>
     <div class="rate-heading"><strong>Unit rates</strong><span>p / kWh</span></div>
     ${tariff.periods.map((period, i) => `<div class="input-row rate-row">${timeFields(`tariffs.${t}.periods.${i}`, period)}${numberField('Rate', `tariffs.${t}.periods.${i}.rate`, period.rate)}${remove('period', i, `Remove rate period ${i + 1}`, t)}</div>`).join('')}
     <button class="add-button" type="button" data-action="add-period" data-tariff="${t}">+ Add rate period</button>
-  </div>`).join('');
+  </div>`; }).join('');
 }
 
 const money = amount => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(amount);
@@ -73,7 +81,19 @@ document.addEventListener('input', event => {
   let target = state;
   for (const key of keys.slice(0, -1)) target = target[key];
   target[keys.at(-1)] = event.target.value;
+  if (keys[0] === 'tariffs') {
+    const source = event.target.closest('.tariff')?.querySelector('.tariff-source strong');
+    if (source) source.textContent = 'Edited copy of a published example';
+  }
   save();
+  renderResults();
+});
+document.addEventListener('change', event => {
+  const index = event.target.dataset.selectTariff;
+  if (index === undefined) return;
+  if (!selectTariff(state, Number(index), event.target.value)) return;
+  save();
+  renderForms();
   renderResults();
 });
 document.addEventListener('click', event => {
@@ -83,6 +103,7 @@ document.addEventListener('click', event => {
   if (button.id === 'reset') {
     if (!confirm('Replace your current entries with the example data?')) return;
     state = copy(example);
+    initialiseTariffChoices(state);
   } else if (button.id === 'add-house') state.house.push({ start: '00:00', end: '00:00', share: '0' });
   else if (button.id === 'add-car') state.cars.push({ name: `Car ${state.cars.length + 1}`, start: '00:00', end: '05:00', kwh: '0' });
   else if (action === 'house') state.house.splice(Number(index), 1);

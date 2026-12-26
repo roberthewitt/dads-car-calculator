@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153d3b">
   <title>Current · Electricity tariff comparison</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=tariffs-20261226">
+  <script type="module" src="./app.js?v=tariffs-20261226"></script>
 </head>
 <body>
   <!-- THESIS: An electricity comparison worksheet that makes the daily schedule visible.
@@ -43,7 +43,7 @@
         <span class="live-badge"><span></span> Updates as you edit</span>
       </div>
       <div id="results" aria-live="polite"></div>
-      <p class="result-footnote">Estimates assume the same usage every day for 365 days. Illustrative example data is pre-filled; replace it with your own.</p>
+      <p class="result-footnote">Estimates assume the same usage and rates every day for 365 days. Example usage is pre-filled; replace it with your own. Published rates are snapshots, not live quotes.</p>
     </section>
 
     <div class="workspace">
@@ -76,10 +76,11 @@
 
       <section class="section-block tariffs-section" aria-labelledby="tariffs-heading">
         <div class="section-heading">
-          <div class="section-title"><span class="section-icon" aria-hidden="true">≋</span><div><h3 id="tariffs-heading">Your two tariffs</h3><p>Add all daily rate periods from each provider.</p></div></div>
+          <div class="section-title"><span class="section-icon" aria-hidden="true">≋</span><div><h3 id="tariffs-heading">Your two tariffs</h3><p>Choose published examples or enter your own rates.</p></div></div>
           <span class="section-tag">PENCE PER kWh</span>
         </div>
-        <p class="helper">Rates must cover the full 24 hours without gaps or overlaps. A period with matching start and end times covers the full day.</p>
+        <p class="helper">Published examples are dated snapshots, not live quotes. Check availability, eligibility and all rates with the provider. Some examples need your quoted daytime rate and standing charge before they can be compared.</p>
+        <p class="helper">Enter rates including VAT. Rate periods must cover the full 24 hours without gaps or overlaps. Matching start and end times cover the full day.</p>
         <div id="tariffs" class="tariffs"></div>
       </section>
     </div>
