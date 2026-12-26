@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d3b">
+  <title>Current · Electricity tariff comparison</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <!-- THESIS: An electricity comparison worksheet that makes the daily schedule visible.
+       OWN-WORLD: Deep teal ink, pale blue-grey surfaces, and a precise shared timeline.
+       STORY: Enter household and charging usage, then compare two complete daily tariffs.
+       FIRST VIEWPORT: A compact introduction above a prominent result and editable worksheet.
+       FORM: A utility ledger with a shared daily timeline; direction seed dcc088df. -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="Current home"><span class="brand-mark" aria-hidden="true">↗</span> current<span class="brand-dot">.</span></a>
+      <span class="topbar-note">A clearer view of your electricity</span>
+    </div>
+  </header>
+
+  <main id="top" class="page">
+    <section class="intro">
+      <div>
+        <p class="intro-label">YOUR ENERGY, COMPARED</p>
+        <h1>Make every<br><span>kilowatt-hour count.</span></h1>
+        <p>Compare two electricity tariffs around the way your home and electric cars actually use energy.</p>
+      </div>
+      <div class="intro-aside" aria-hidden="true">
+        <span>HOME</span><span class="intro-line"></span><span>CAR</span><span class="intro-line"></span><span>YOUR TARIFF</span>
+      </div>
+    </section>
+
+    <section class="result" aria-labelledby="result-title">
+      <div class="result-heading">
+        <div><p class="overline">YOUR COMPARISON</p><h2 id="result-title">The yearly picture</h2></div>
+        <span class="live-badge"><span></span> Updates as you edit</span>
+      </div>
+      <div id="results" aria-live="polite"></div>
+      <p class="result-footnote">Estimates assume the same usage every day for 365 days. Illustrative example data is pre-filled; replace it with your own.</p>
+    </section>
+
+    <div class="workspace">
+      <div class="workspace-heading">
+        <div><h2>Build your comparison</h2><p>Start with your usage, then add the rates from each provider.</p></div>
+        <button id="reset" class="text-button" type="button">Reset example data <span aria-hidden="true">↻</span></button>
+      </div>
+
+      <section class="section-block" aria-labelledby="usage-heading">
+        <div class="section-heading">
+          <div class="section-title"><span class="section-icon" aria-hidden="true">⌂</span><div><h3 id="usage-heading">Your household</h3><p>How much electricity do you use throughout the day?</p></div></div>
+          <span class="section-tag">DAILY USAGE</span>
+        </div>
+        <p class="helper">Enter kWh used in each period. Usage is spread evenly within each period; periods may cross midnight.</p>
+        <div id="house-periods" class="rows"></div>
+        <button id="add-house" class="add-button" type="button">+ Add usage period</button>
+      </section>
+
+      <section class="section-block" aria-labelledby="cars-heading">
+        <div class="section-heading">
+          <div class="section-title"><span class="section-icon" aria-hidden="true">↯</span><div><h3 id="cars-heading">Your electric cars</h3><p>Include your usual charging schedule for each car.</p></div></div>
+          <span class="section-tag">DAILY CHARGING</span>
+        </div>
+        <p class="helper">Enter energy drawn from the grid per day. Charging is spread evenly between the start and end times.</p>
+        <div id="cars" class="rows"></div>
+        <button id="add-car" class="add-button" type="button">+ Add another car</button>
+      </section>
+
+      <section class="section-block tariffs-section" aria-labelledby="tariffs-heading">
+        <div class="section-heading">
+          <div class="section-title"><span class="section-icon" aria-hidden="true">≋</span><div><h3 id="tariffs-heading">Your two tariffs</h3><p>Add all daily rate periods from each provider.</p></div></div>
+          <span class="section-tag">PENCE PER kWh</span>
+        </div>
+        <p class="helper">Rates must cover the full 24 hours without gaps or overlaps. A period with matching start and end times covers the full day.</p>
+        <div id="tariffs" class="tariffs"></div>
+      </section>
+    </div>
+    <footer><span><strong>current.</strong> &nbsp; A little more clarity for your energy.</span><span>Your details are saved only in this browser.</span></footer>
+  </main>
+</body>
+</html>
